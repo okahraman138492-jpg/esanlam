@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Eş Anlamlı Kelimeler Dünyası</title>
+    <!-- Tailwind CSS ve Google Font yükleme -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS for Kids UI -->
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        
+        /* 3D Buton Efektleri */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 8px 0 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Kart Dönüş Animasyonu */
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Arka plan bulut animasyonu */
+        @keyframes floatCloud {
+            0% { transform: translateX(-10%); }
+            100% { transform: translateX(110vw); }
+        }
+        .cloud-1 { animation: floatCloud 25s linear infinite; }
+        .cloud-2 { animation: floatCloud 35s linear infinite; }
+
+        /* Balon sallanma efekti */
+        @keyframes sway {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .balloon-sway {
+            animation: sway 4s ease-in-out infinite alternate;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-300 via-sky-200 to-amber-100 min-h-screen overflow-x-hidden flex flex-col justify-between select-none relative pb-safe">
+
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-10 left-0 cloud-1 opacity-40">
+            <i class="fa-solid fa-cloud text-white text-5xl"></i>
+        </div>
+        <div class="absolute top-32 left-0 cloud-2 opacity-30">
+            <i class="fa-solid fa-cloud text-white text-7xl"></i>
+        </div>
+        <div class="absolute bottom-5 left-5 text-amber-300 opacity-20 text-8xl">
+            <i class="fa-solid fa-sun animate-spin" style="animation-duration: 20s;"></i>
+        </div>
+    </div>
+
+    <header class="relative z-10 p-4 flex justify-between items-center bg-white/70 backdrop-blur-md border-b-4 border-amber-300 rounded-b-3xl shadow-lg">
+        <div class="flex items-center gap-3">
+            <div id="owl-avatar" class="w-12 h-12 bg-amber-400 rounded-full flex items-center justify-center shadow-inner border-2 border-white animate-bounce">
+                <span class="text-2xl">🦉</span>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-sky-700 tracking-wide">Kelime Diyarı</h1>
+                <p class="text-xs text-amber-700 font-semibold" id="game-subtitle">Eş Anlamlı Kelimeleri Öğrenelim!</p>
+            </div>
+        </div>
+
+        <!-- Yıldız ve Skor Göstergesi -->
+        <div class="flex items-center gap-4">
+            <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 flex items-center gap-2 shadow-md">
+                <i class="fa-solid fa-star text-amber-500 text-lg animate-pulse"></i>
+                <span id="star-count" class="text-lg font-bold text-amber-700">0</span>
+            </div>
+            <!-- Ses Ayarı Butonu -->
+            <button onclick="toggleSound()" id="sound-btn" class="w-10 h-10 bg-sky-400 hover:bg-sky-500 rounded-full flex items-center justify-center text-white border-2 border-white shadow-md btn-3d">
+                <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-grow flex flex-col justify-center items-center px-4 py-6 w-full max-w-lg mx-auto">
+
+        <!-- HOŞ GELDİNİZ EKRANI -->
+        <div id="screen-welcome" class="w-full text-center space-y-6">
+            <div class="bg-white/80 p-6 rounded-3xl shadow-2xl border-4 border-sky-400 space-y-4">
+                <span class="text-6xl block transform hover:scale-110 transition duration-300">🦉</span>
+                <h2 class="text-2xl font-bold text-sky-800">Merhaba Genç Kâşif!</h2>
+                <p class="text-gray-700 text-base font-medium">Eş anlamlı kelimeleri (aynı anlama gelen farklı kelimeler) keşfetmeye hazır mısın? Bilge Baykuş seninle oynamak için sabırsızlanıyor!</p>
+                
+                <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 text-sm text-amber-800 font-medium">
+                    💡 <span class="text-amber-900 font-bold">İpucu:</span> Yazılışları farklı ama anlamları aynı olan kelimelere <span class="underline">eş anlamlı kelimeler</span> denir. <br>(Örn: Beyaz - Ak)
+                </div>
+            </div>
+
+            <!-- Oyun Modu Butonları -->
+            <div class="flex flex-col gap-4 w-full px-2">
+                <button onclick="changeScreen('match')" class="btn-3d w-full bg-emerald-400 hover:bg-emerald-500 text-white text-xl font-bold py-4 rounded-3xl border-b-8 border-emerald-600 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-puzzle-piece text-2xl"></i>
+                    Eşleştirme Oyunu
+                </button>
+                <button onclick="changeScreen('quiz')" class="btn-3d w-full bg-rose-400 hover:bg-rose-500 text-white text-xl font-bold py-4 rounded-3xl border-b-8 border-rose-600 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-circle-question text-2xl"></i>
+                    Balon Patlatma Testi
+                </button>
+                <button onclick="changeScreen('flashcards')" class="btn-3d w-full bg-amber-400 hover:bg-amber-500 text-white text-xl font-bold py-4 rounded-3xl border-b-8 border-amber-600 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-book-open text-2xl"></i>
+                    Eğlenceli Kartlar (Sesli)
+                </button>
+            </div>
+        </div>
+
+        <!-- EŞLEŞTİRME OYUNU EKRANI -->
+        <div id="screen-match" class="hidden w-full space-y-4">
+            <div class="bg-white/90 p-4 rounded-2xl border-2 border-emerald-400 text-center shadow-lg">
+                <span class="text-sm font-bold text-emerald-700 block uppercase tracking-wider">Mod: Kelime Eşleştirme</span>
+                <span class="text-xs text-gray-500">Soldaki bir kelimeye tıkla, sonra sağdaki eş anlamlısına tıkla!</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 my-4 relative">
+                <!-- Sol Sütun -->
+                <div id="match-left-column" class="flex flex-col gap-3">
+                    <!-- Dinamik doldurulacak -->
+                </div>
+                <!-- Sağ Sütun -->
+                <div id="match-right-column" class="flex flex-col gap-3">
+                    <!-- Dinamik doldurulacak -->
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="changeScreen('welcome')" class="btn-3d bg-gray-400 hover:bg-gray-500 text-white font-bold py-2.5 px-5 rounded-2xl border-b-4 border-gray-600 flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Geri Dön
+                </button>
+                <button onclick="initMatchGame()" class="btn-3d bg-indigo-400 hover:bg-indigo-500 text-white font-bold py-2.5 px-5 rounded-2xl border-b-4 border-indigo-600 flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate"></i> Yenile
+                </button>
+            </div>
+        </div>
+
+        <!-- BALON PATLATMA TESTİ EKRANI -->
+        <div id="screen-quiz" class="hidden w-full space-y-6">
+            <div class="bg-white/90 p-4 rounded-2xl border-2 border-rose-400 text-center shadow-lg">
+                <span class="text-sm font-bold text-rose-700 block uppercase tracking-wider">Mod: Balon Patlatma Testi</span>
+                <span class="text-xs text-gray-500">Doğru kelime balonunu bularak patlat!</span>
+            </div>
+
+            <!-- Soru Alanı (Bulut içinde) -->
+            <div class="bg-sky-50 p-6 rounded-3xl border-4 border-dashed border-sky-400 text-center relative shadow-inner">
+                <div class="absolute -top-3 -left-3 text-3xl">🎈</div>
+                <div class="absolute -bottom-3 -right-3 text-3xl">🎈</div>
+                <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">Bu Kelimenin Eş Anlamlısı Hangisidir?</p>
+                <p id="quiz-question-word" class="text-3xl font-extrabold text-indigo-700 mt-2 animate-bounce"></p>
+            </div>
+
+            <!-- Balon Şıklar -->
+            <div id="quiz-options-container" class="grid grid-cols-3 gap-3 pt-4">
+                <!-- Dinamik Balonlar Gelecek -->
+            </div>
+
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="changeScreen('welcome')" class="btn-3d bg-gray-400 hover:bg-gray-500 text-white font-bold py-2.5 px-5 rounded-2xl border-b-4 border-gray-600 flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Geri Dön
+                </button>
+            </div>
+        </div>
+
+        <!-- EĞLENCELİ KARTLAR EKRANI -->
+        <div id="screen-flashcards" class="hidden w-full space-y-4">
+            <div class="bg-white/90 p-4 rounded-2xl border-2 border-amber-400 text-center shadow-lg">
+                <span class="text-sm font-bold text-amber-700 block uppercase tracking-wider">Mod: Eğlenceli Kartlar</span>
+                <span class="text-xs text-gray-500">Karta dokunarak arka yüzünü çevir ve eş anlamlısını öğren!</span>
+            </div>
+
+            <!-- 3D Dönen Kart -->
+            <div class="w-full h-72 cursor-pointer perspective" style="perspective: 1000px;" onclick="flipFlashcard()">
+                <div id="flashcard-inner" class="card-inner w-full h-full relative duration-500 shadow-xl rounded-3xl border-4 border-amber-400">
+                    
+                    <!-- Kart Ön Yüzü -->
+                    <div class="card-front absolute inset-0 bg-amber-50 rounded-2xl p-6 flex flex-col justify-between items-center text-center">
+                        <div class="w-full flex justify-between items-center">
+                            <span class="bg-amber-200 text-amber-800 text-xs px-3 py-1 rounded-full font-bold">ÖN YÜZ</span>
+                            <button onclick="speakCurrentWord(event)" class="text-amber-600 hover:text-amber-800 p-2 rounded-full hover:bg-amber-200 transition">
+                                <i class="fa-solid fa-volume-high text-xl"></i>
+                            </button>
+                        </div>
+                        <div class="flex-grow flex flex-col justify-center items-center">
+                            <span class="text-5xl mb-2">⭐</span>
+                            <span id="flashcard-front-word" class="text-3xl font-extrabold text-amber-700 tracking-wider">KELİME</span>
+                        </div>
+                        <div class="text-xs text-gray-400 flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-spin"></i> Dokun ve Çevir
+                        </div>
+                    </div>
+
+                    <!-- Kart Arka Yüzü -->
+                    <div class="card-back absolute inset-0 bg-indigo-50 rounded-2xl p-6 flex flex-col justify-between items-center text-center">
+                        <div class="w-full flex justify-between items-center">
+                            <span class="bg-indigo-200 text-indigo-800 text-xs px-3 py-1 rounded-full font-bold">EŞ ANLAMLISI</span>
+                            <button onclick="speakCurrentSynonym(event)" class="text-indigo-600 hover:text-indigo-800 p-2 rounded-full hover:bg-indigo-200 transition">
+                                <i class="fa-solid fa-volume-high text-xl"></i>
+                            </button>
+                        </div>
+                        <div class="flex-grow flex flex-col justify-center items-center px-2">
+                            <span id="flashcard-back-word" class="text-4xl font-extrabold text-indigo-700 tracking-wider">ANLAMI</span>
+                            <p id="flashcard-sentence" class="text-sm text-gray-600 italic mt-4 font-medium border-t-2 border-indigo-100 pt-2 w-full">
+                                Cümle içi kullanım...
+                            </p>
+                        </div>
+                        <div class="text-xs text-gray-400 flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-spin"></i> Dokun ve Çevir
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Kart Kontrolleri -->
+            <div class="flex justify-between items-center gap-4">
+                <button onclick="changeScreen('welcome')" class="btn-3d bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-2xl border-b-4 border-gray-600 flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Geri
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="prevFlashcard(event)" class="btn-3d bg-sky-400 hover:bg-sky-500 text-white font-bold py-3 px-5 rounded-2xl border-b-4 border-sky-600">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <button onclick="nextFlashcard(event)" class="btn-3d bg-sky-400 hover:bg-sky-500 text-white font-bold py-3 px-5 rounded-2xl border-b-4 border-sky-600">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <section class="relative z-10 w-full max-w-lg mx-auto px-4 mb-4">
+        <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-3 flex items-start gap-3 shadow-md">
+            <span class="text-3xl animate-pulse">🦉</span>
+            <div class="flex-grow">
+                <span class="text-xs font-bold text-amber-700">Bilge Baykuş Diyor ki:</span>
+                <p id="speech-bubble" class="text-sm text-gray-700 font-medium">Başlamak için bir oyun modu seç! Seni desteklemek için buradayım!</p>
+            </div>
+        </div>
+    </section>
+
+    <div id="reward-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 text-center max-w-xs w-full border-8 border-amber-300 transform scale-95 transition-all duration-300 relative overflow-hidden">
+            <!-- Arka Plan Konfeti Canvası -->
+            <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+            
+            <div class="relative z-10 space-y-4">
+                <div class="text-5xl animate-bounce">🏆</div>
+                <h3 class="text-2xl font-extrabold text-amber-600">Harika İş!</h3>
+                <p id="reward-message" class="text-gray-700 font-bold">Hepsini doğru bildin ve yıldızları topladın!</p>
+                
+                <div class="flex justify-center gap-1 text-3xl my-2 text-amber-500">
+                    <i class="fa-solid fa-star animate-pulse"></i>
+                    <i class="fa-solid fa-star animate-pulse" style="animation-delay: 0.2s"></i>
+                    <i class="fa-solid fa-star animate-pulse" style="animation-delay: 0.4s"></i>
+                </div>
+
+                <button onclick="closeRewardModal()" class="btn-3d w-full bg-emerald-400 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl border-b-4 border-emerald-600">
+                    Devam Et 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allWords = [
+            { word: "öğretmen", synonym: "muallim", sentence: "Öğretmenimiz bize kitap okudu." },
+            { word: "öğrenci", synonym: "talebe", sentence: "Talebeler sınıfta sessizce ders dinliyor." },
+            { word: "okul", synonym: "mektep", sentence: "Okulumuzu ve arkadaşlarımızı çok seviyoruz." },
+            { word: "kırmızı", synonym: "al", sentence: "Al bayrağımız göklerde dalgalanıyor." },
+            { word: "siyah", synonym: "kara", sentence: "Kara tahtaya yeni kelimeler yazdık." },
+            { word: "beyaz", synonym: "ak", sentence: "Ak saçlı dedem bize tatlı masallar anlattı." },
+            { word: "doktor", synonym: "hekim", sentence: "Hekim bana muayene ederken güler yüzlü davrandı." },
+            { word: "hediye", synonym: "armağan", sentence: "Doğum günümde bana harika bir armağan aldılar." },
+            { word: "ev", synonym: "konut", sentence: "Yeni konutumuza taşındığımız için çok mutluyum." },
+            { word: "misafir", synonym: "konuk", sentence: "Dün akşam bize çok sevdiğimiz konuklar geldi." },
+            { word: "yıl", synonym: "sene", sentence: "Bu sene ikinci sınıfa başladım." },
+            { word: "kalp", synonym: "yürek", sentence: "Yüreğim heyecandan pır pır ediyordu." },
+            { word: "cevap", synonym: "yanıt", sentence: "Sorunun doğru yanıtını parmak kaldırarak söyledim." },
+            { word: "soru", synonym: "sual", sentence: "Öğretmenimizin sorduğu suali kolayca çözdüm." },
+            { word: "rüzgar", synonym: "yel", sentence: "Hafif bir yel esince saçlarım uçuştu." },
+            { word: "nehir", synonym: "ırmak", sentence: "Irmak kenarında ördekleri izledik." },
+            { word: "yaşlı", synonym: "ihtiyar", sentence: "İhtiyar amcaya karşıdan karşıya geçmesi için yardım ettim." },
+            { word: "sonbahar", synonym: "güz", sentence: "Güz mevsiminde ağaçlar yapraklarını döker." },
+            { word: "isim", synonym: "ad", sentence: "En sevdiğim oyuncağımın adı Pamuk." },
+            { word: "vatan", synonym: "yurt", sentence: "Güzel yurdumuzu korumak hepimizin görevidir." }
+        ];
+
+        let isMuted = false;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+
+                if (type === 'correct') {
+                    // Sevimli ikili melodi (Ding-Dong)
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.15); // E5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    // Kalın "Ooops" sesi
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'pop') {
+                    // Balon patlama pıt sesi
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'fanfare') {
+                    // Kutlama müziği
+                    const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                    notes.forEach((freq, idx) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        g.gain.setValueAtTime(0.1, now + idx * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.4);
+                        o.start(now + idx * 0.12);
+                        o.stop(now + idx * 0.12 + 0.4);
+                    });
+                } else if (type === 'tap') {
+                    // Hafif tıklama sesi
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (error) {
+                console.log("Audio Error Context:", error);
+            }
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('sound-icon');
+            if (isMuted) {
+                icon.className = 'fa-solid fa-volume-xmark';
+                document.getElementById('sound-btn').classList.replace('bg-sky-400', 'bg-rose-400');
+            } else {
+                icon.className = 'fa-solid fa-volume-high';
+                document.getElementById('sound-btn').classList.replace('bg-rose-400', 'bg-sky-400');
+                // Kullanıcı etkileşimi ile ses motorunu tetikle
+                getAudioContext();
+                playSound('tap');
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Önceki sesleri durdur
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'tr-TR';
+                utterance.pitch = 1.2; // Çocuklar için biraz sevimli ve tiz yapalım
+                utterance.rate = 0.95; // Biraz daha yavaş okusun
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        let stars = 0;
+        let currentScreen = 'welcome';
+        
+        // Yıldız ekleme fonksiyonu
+        function addStars(count) {
+            stars += count;
+            document.getElementById('star-count').innerText = stars;
+            // Küçük animasyon tetikleme
+            const sc = document.getElementById('star-count');
+            sc.classList.add('scale-150', 'text-amber-500');
+            setTimeout(() => {
+                sc.classList.remove('scale-150', 'text-amber-500');
+            }, 300);
+        }
+
+        // Bilge Baykuş Konuşma Fonksiyonu
+        function owlSpeak(text) {
+            document.getElementById('speech-bubble').innerText = text;
+            const avatar = document.getElementById('owl-avatar');
+            avatar.classList.add('animate-bounce');
+            setTimeout(() => {
+                avatar.classList.remove('animate-bounce');
+            }, 1000);
+        }
+
+        // Ekran Değiştirici
+        function changeScreen(screenId) {
+            playSound('tap');
+            // Tüm ekranları gizle
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-match').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-flashcards').classList.add('hidden');
+
+            // Hedef ekranı göster
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+            currentScreen = screenId;
+
+            // Ekran özel başlangıç ayarları
+            if (screenId === 'welcome') {
+                owlSpeak("Hangi oyunu oynamak istersin? İstediğin bir butona tıkla!");
+                document.getElementById('game-subtitle').innerText = "Eş Anlamlı Kelimeleri Öğrenelim!";
+            } else if (screenId === 'match') {
+                owlSpeak("Harika! Sol sütundaki bir kelimeye bas, ardından sağdaki eş anlamlısını bul!");
+                document.getElementById('game-subtitle').innerText = "Oyun: Kelime Eşleştirme";
+                initMatchGame();
+            } else if (screenId === 'quiz') {
+                owlSpeak("Balon patlatmaya hazır mısın? Doğru şık balonunu bul ve üzerine dokun!");
+                document.getElementById('game-subtitle').innerText = "Oyun: Balon Patlatma Testi";
+                initQuizGame();
+            } else if (screenId === 'flashcards') {
+                owlSpeak("Eğlenceli kartları çevirerek eş anlamları öğren ve örnek cümlelerini dinle!");
+                document.getElementById('game-subtitle').innerText = "Öğrenme Kartları";
+                initFlashcards();
+            }
+        }
+
+        let selectedLeft = null;
+        let selectedRight = null;
+        let matchedPairsCount = 0;
+        const totalPairsInRound = 4;
+
+        function initMatchGame() {
+            selectedLeft = null;
+            selectedRight = null;
+            matchedPairsCount = 0;
+
+            // Karışık 4 kelime ikilisi seç
+            const shuffled = [...allWords].sort(() => 0.5 - Math.random());
+            const selectedSet = shuffled.slice(0, totalPairsInRound);
+
+            // Sol ve sağ listeleri oluştur
+            const leftWords = selectedSet.map(item => ({ id: item.word, text: item.word }));
+            const rightWords = selectedSet.map(item => ({ id: item.word, text: item.synonym })); // eş anlamlıları id ile bağla
+
+            // Listeleri kendi içlerinde karıştır
+            leftWords.sort(() => 0.5 - Math.random());
+            rightWords.sort(() => 0.5 - Math.random());
+
+            // Arayüze sol sütunu yaz
+            const leftCol = document.getElementById('match-left-column');
+            leftCol.innerHTML = '';
+            leftWords.forEach(item => {
+                leftCol.innerHTML += `
+                    <button id="left-${item.id}" onclick="selectLeftCard('${item.id}')" class="btn-3d w-full py-4 px-3 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-800 font-extrabold rounded-2xl text-base md:text-lg transition-all duration-200">
+                        ${item.text.toUpperCase()}
+                    </button>
+                `;
+            });
+
+            // Arayüze sağ sütunu yaz
+            const rightCol = document.getElementById('match-right-column');
+            rightCol.innerHTML = '';
+            rightWords.forEach(item => {
+                rightCol.innerHTML += `
+                    <button id="right-${item.id}" onclick="selectRightCard('${item.id}')" class="btn-3d w-full py-4 px-3 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-800 font-extrabold rounded-2xl text-base md:text-lg transition-all duration-200">
+                        ${item.text.toUpperCase()}
+                    </button>
+                `;
+            });
+        }
+
+        function selectLeftCard(wordId) {
+            playSound('tap');
+            // Önceki seçiliyi temizle
+            if (selectedLeft) {
+                const prevCard = document.getElementById(`left-${selectedLeft}`);
+                if (prevCard) {
+                    prevCard.className = prevCard.className.replace('bg-emerald-400 text-white', 'bg-emerald-50 text-emerald-800');
+                }
+            }
+
+            selectedLeft = wordId;
+            const currentCard = document.getElementById(`left-${wordId}`);
+            currentCard.className = currentCard.className.replace('bg-emerald-50 text-emerald-800', 'bg-emerald-400 text-white');
+
+            // Eğer her iki taraftan da seçim yapıldıysa kontrol et
+            checkMatch();
+        }
+
+        function selectRightCard(wordId) {
+            playSound('tap');
+            // Önceki seçiliyi temizle
+            if (selectedRight) {
+                const prevCard = document.getElementById(`right-${selectedRight}`);
+                if (prevCard) {
+                    prevCard.className = prevCard.className.replace('bg-indigo-400 text-white', 'bg-indigo-50 text-indigo-800');
+                }
+            }
+
+            selectedRight = wordId;
+            const currentCard = document.getElementById(`right-${wordId}`);
+            currentCard.className = currentCard.className.replace('bg-indigo-50 text-indigo-800', 'bg-indigo-400 text-white');
+
+            // Eğer her iki taraftan da seçim yapıldıysa kontrol et
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (selectedLeft && selectedRight) {
+                const leftBtn = document.getElementById(`left-${selectedLeft}`);
+                const rightBtn = document.getElementById(`right-${selectedRight}`);
+
+                if (selectedLeft === selectedRight) {
+                    // DOĞRU EŞLEŞTİRME
+                    playSound('correct');
+                    addStars(2);
+                    owlSpeak("Harika! Doğru eşleştirme yaptın!");
+
+                    // Kartları başarılı durumuna getir ve pasifleştir
+                    leftBtn.className = "w-full py-4 px-3 bg-green-500 text-white font-extrabold rounded-2xl text-base md:text-lg cursor-not-allowed scale-95 opacity-60 transition duration-300";
+                    rightBtn.className = "w-full py-4 px-3 bg-green-500 text-white font-extrabold rounded-2xl text-base md:text-lg cursor-not-allowed scale-95 opacity-60 transition duration-300";
+                    leftBtn.disabled = true;
+                    rightBtn.disabled = true;
+
+                    matchedPairsCount++;
+
+                    if (matchedPairsCount === totalPairsInRound) {
+                        setTimeout(() => {
+                            showRewardModal("Tüm eş anlamlıları doğru bildin! Harikasın!");
+                        }, 500);
+                    }
+                } else {
+                    // YANLIŞ EŞLEŞTİRME
+                    playSound('wrong');
+                    owlSpeak("Hata olabilir, tekrar dene bakalım.");
+
+                    // Butonları sallayarak uyar
+                    leftBtn.classList.add('animate-bounce');
+                    rightBtn.classList.add('animate-bounce');
+                    setTimeout(() => {
+                        leftBtn.classList.remove('animate-bounce');
+                        rightBtn.classList.remove('animate-bounce');
+                        
+                        // Eski renklerine döndür
+                        leftBtn.className = leftBtn.className.replace('bg-emerald-400 text-white', 'bg-emerald-50 text-emerald-800');
+                        rightBtn.className = rightBtn.className.replace('bg-indigo-400 text-white', 'bg-indigo-50 text-indigo-800');
+                    }, 500);
+                }
+
+                // Seçimleri sıfırla
+                selectedLeft = null;
+                selectedRight = null;
+            }
+        }
+
+        let currentQuizIndex = 0;
+        let quizOptions = [];
+        let currentQuizWord = null;
+
+        function initQuizGame() {
+            // Rastgele bir kelime seç
+            const randomIndex = Math.floor(Math.random() * allWords.length);
+            currentQuizWord = allWords[randomIndex];
+
+            document.getElementById('quiz-question-word').innerText = currentQuizWord.word.toUpperCase();
+
+            // Seçenekler: 1 doğru, 2 yanlış
+            const wrongOptions = allWords
+                .filter(item => item.word !== currentQuizWord.word && item.synonym !== currentQuizWord.synonym)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 2)
+                .map(item => item.synonym);
+
+            quizOptions = [currentQuizWord.synonym, ...wrongOptions];
+            quizOptions.sort(() => 0.5 - Math.random()); // Seçenekleri karıştır
+
+            // Balon renk listesi (Sevimli tonlar)
+            const balloonColors = [
+                { bg: 'bg-rose-400 border-rose-500 text-rose-100', text: 'text-white' },
+                { bg: 'bg-emerald-400 border-emerald-500 text-emerald-100', text: 'text-white' },
+                { bg: 'bg-amber-400 border-amber-500 text-amber-100', text: 'text-white' },
+                { bg: 'bg-sky-400 border-sky-500 text-sky-100', text: 'text-white' },
+                { bg: 'bg-purple-400 border-purple-500 text-purple-100', text: 'text-white' }
+            ];
+
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+
+            quizOptions.forEach((option, index) => {
+                const color = balloonColors[index % balloonColors.length];
+                container.innerHTML += `
+                    <div id="quiz-opt-${index}" class="balloon-sway flex flex-col items-center cursor-pointer" onclick="answerQuiz('${option}', ${index})" style="animation-delay: ${index * 0.3}s">
+                        <!-- Balon Şekli -->
+                        <div class="w-24 h-28 ${color.bg} rounded-full flex flex-col justify-center items-center p-2 text-center border-4 relative shadow-lg active:scale-90 transition duration-150">
+                            <!-- Küçük Balon Işığı -->
+                            <div class="absolute top-3 left-3 w-5 h-7 bg-white/30 rounded-full"></div>
+                            <span class="font-extrabold text-base break-words tracking-wide ${color.text}">${option.toUpperCase()}</span>
+                        </div>
+                        <!-- Balon Düğümü ve İpi -->
+                        <div class="w-3 h-3 bg-gray-400 rounded-b-full -mt-0.5"></div>
+                        <div class="w-0.5 h-10 bg-gray-400/60"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function answerQuiz(selectedOption, optIndex) {
+            const selectedElement = document.getElementById(`quiz-opt-${optIndex}`);
+            
+            if (selectedOption === currentQuizWord.synonym) {
+                // DOĞRU CEVAP
+                playSound('pop'); // Balon patlama sesi
+                addStars(3);
+                owlSpeak("Mükemmel! Doğru balonu patlattın!");
+
+                // Balona patlama efekti ver ve yok et
+                selectedElement.classList.add('scale-150', 'opacity-0', 'transition', 'duration-300');
+                
+                setTimeout(() => {
+                    showRewardModal(`"${currentQuizWord.word.toUpperCase()}" kelimesinin eş anlamlısı gerçekten de "${currentQuizWord.synonym.toUpperCase()}"!`);
+                }, 500);
+            } else {
+                // YANLIŞ CEVAP
+                playSound('wrong');
+                owlSpeak("Ah! O yanlış balondı. Doğru eş anlamlıyı bulmaya çalış!");
+                
+                // Balonu sallayarak hata belirt
+                selectedElement.classList.add('animate-bounce');
+                setTimeout(() => {
+                    selectedElement.classList.remove('animate-bounce');
+                }, 500);
+            }
+        }
+
+        let flashcardIndex = 0;
+        let isCardFlipped = false;
+
+        function initFlashcards() {
+            flashcardIndex = 0;
+            isCardFlipped = false;
+            updateFlashcardView();
+        }
+
+        function updateFlashcardView() {
+            const cardInner = document.getElementById('flashcard-inner');
+            // Kartı önce ön yüzüne geri çevir
+            cardInner.classList.remove('card-flipped');
+            isCardFlipped = false;
+
+            const item = allWords[flashcardIndex];
+
+            // 150ms gecikmeli kelime değişimleri (Akıcı animasyon için)
+            setTimeout(() => {
+                document.getElementById('flashcard-front-word').innerText = item.word.toUpperCase();
+                document.getElementById('flashcard-back-word').innerText = item.synonym.toUpperCase();
+                document.getElementById('flashcard-sentence').innerHTML = `
+                    <b class="text-indigo-800">Cümle:</b><br>"${item.sentence}"
+                `;
+            }, 150);
+        }
+
+        function flipFlashcard() {
+            playSound('tap');
+            const cardInner = document.getElementById('flashcard-inner');
+            isCardFlipped = !isCardFlipped;
+            if (isCardFlipped) {
+                cardInner.classList.add('card-flipped');
+                owlSpeak("Eş anlamlısını ve cümleni öğrendin! Ses simgesine tıklayıp sesli de dinleyebilirsin.");
+            } else {
+                cardInner.classList.remove('card-flipped');
+            }
+        }
+
+        function nextFlashcard(event) {
+            event.stopPropagation(); // Kartın kendisinin dönmesini önle
+            playSound('tap');
+            flashcardIndex = (flashcardIndex + 1) % allWords.length;
+            updateFlashcardView();
+        }
+
+        function prevFlashcard(event) {
+            event.stopPropagation();
+            playSound('tap');
+            flashcardIndex = (flashcardIndex - 1 + allWords.length) % allWords.length;
+            updateFlashcardView();
+        }
+
+        function speakCurrentWord(event) {
+            event.stopPropagation();
+            playSound('tap');
+            const word = allWords[flashcardIndex].word;
+            speakText(word);
+        }
+
+        function speakCurrentSynonym(event) {
+            event.stopPropagation();
+            playSound('tap');
+            const synonym = allWords[flashcardIndex].synonym;
+            const sentence = allWords[flashcardIndex].sentence;
+            speakText(`${synonym}. Cümle içinde kullanımı: ${sentence}`);
+        }
+
+        let confettiInterval = null;
+
+        function showRewardModal(messageText) {
+            playSound('fanfare');
+            document.getElementById('reward-message').innerText = messageText;
+            document.getElementById('reward-modal').classList.remove('hidden');
+
+            // Konfeti animasyonunu başlat
+            startConfetti();
+        }
+
+        function closeRewardModal() {
+            playSound('tap');
+            document.getElementById('reward-modal').classList.add('hidden');
+            stopConfetti();
+
+            // Bulunulan oyun moduna göre sıfırla veya yenile
+            if (currentScreen === 'match') {
+                initMatchGame();
+            } else if (currentScreen === 'quiz') {
+                initQuizGame();
+            }
+        }
+
+        let canvas = document.getElementById("confetti-canvas");
+        let ctx = canvas.getContext("2d");
+        let confettiActive = false;
+        let particles = [];
+
+        function startConfetti() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            confettiActive = true;
+            particles = [];
+
+            // 50 adet konfeti parçacığı oluştur
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            if (confettiInterval) cancelAnimationFrame(confettiInterval);
+            drawConfetti();
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawConfetti() {
+            if (!confettiActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - idx/3) * 15;
+
+                // Başa dönme kontrolü
+                if (p.y > canvas.height) {
+                    p.y = -10;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+
+            confettiInterval = requestAnimationFrame(drawConfetti);
+        }
+
+        // Ekran boyutu değiştiğinde canvas'ı güncelle
+        window.addEventListener('resize', () => {
+            if (confettiActive) {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+            }
+        });
+
+        // Başlangıç tetikleyicisi
+        window.onload = function() {
+            owlSpeak("Merhaba! Eş Anlamlı Kelimeler dünyasına hoş geldin! Başlamak için bir buton seç.");
+        }
+    </script>
+</body>
+</html>
